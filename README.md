@@ -61,6 +61,8 @@ values, and enforce type consistency before reaching the production layer.
 The production tables are designed using a classic Star Schema, where the central fact table
  connects to the surrounding dimension tables via explicit Foreign Key constraints.
 
+<img width="591" height="426" alt="diagram" src="https://github.com/user-attachments/assets/da012216-32a0-40da-9470-7157f30f0bbe" />
+
 
   
 
