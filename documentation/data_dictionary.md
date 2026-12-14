@@ -97,3 +97,4 @@ The unit of analysis differs across the datasets:
 
 The intended grain of the production HR fact table is one record per employee per year, enforced through a unique constraint on `employee_id` and `year`.
 
+.
