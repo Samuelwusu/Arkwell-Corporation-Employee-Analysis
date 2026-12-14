@@ -37,7 +37,7 @@ The overall objective of this project is to develop an end-to-end HR data manage
 The specific objectives are to:
 
 **1. Data Exploration and Profiling**
-- Examine the employee, department, and annual HR datasets to understand their structure, contents, relationships, and business relevance.
+- Examine the employee, department, and annual employee Records to understand their structure, contents, relationships, and business relevance.
 - Identify data quality issues, including missing values, duplicates, inconsistent formats, invalid records, and conflicting information.
 
 **2. Data Cleaning and Quality Improvement**
@@ -61,7 +61,7 @@ The specific objectives are to:
 
 **6. Workforce Data Analysis**
 - Perform SQL-based exploratory and business-focused analysis on the cleaned and structured HR datasets.
-- Investigate workforce composition, employee demographics, departmental distribution, attrition patterns, and other relevant workforce indicators.
+- Investigate workforce composition, employee tenure, departmental distribution, attrition patterns, and other relevant workforce indicators.
 - Identify significant trends, relationships, and potential areas of concern within the organisation's workforce data.
 
 **7. Business Insights and Decision Support**
@@ -73,19 +73,13 @@ The specific objectives are to:
 - Establish a repeatable process that connects data preparation, ETL automation, validation, and business analysis.
 - Organise SQL scripts, documentation, and analytical findings to demonstrate the complete project workflow.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+### Tools and technologies
+| Tool | Purpose |
+|--------|--------|
+| PostgreSQL | Database management and SQL transformations |
+| pgAdmin | SQL development and database administration |
+| SQL | Data profiling, cleaning, validation and analysis |
+| GitHub | Version control and project documentation |
 
 
 
