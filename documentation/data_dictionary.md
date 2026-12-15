@@ -97,4 +97,99 @@ The unit of analysis differs across the datasets:
 
 The intended grain of the production HR fact table is one record per employee per year, enforced through a unique constraint on `employee_id` and `year`.
 
-.
+## 3. Database Table Overview
+
+The PostgreSQL database is organised into two main layers: raw/staging tables and production tables.
+
+### 3.1 Raw/Staging Tables
+
+The raw tables contain the initially imported datasets. They serve as the starting point for data profiling, cleaning, validation, and transformation.
+
+| Table Name | Description |
+|---|---|
+| `employee` | Stores the initially imported employee dataset. |
+| `department` | Stores the initially imported department dataset. |
+| `fact_hr_records` | Stores the initially imported annual HR fact records. |
+
+### 3.2 Production Tables
+
+The production tables contain the transformed data prepared for reliable querying and analysis.
+
+| Table Name | Description |
+|---|---|
+| `prod_hr_employee` | Stores cleaned and validated employee-level information. |
+| `prod_hr_department` | Stores structured departmental information. |
+| `prod_hr_fact` | Stores transformed annual employee HR records. |
+
+## 4. ETL Architecture and Workflow
+
+The project implements an automated Extract, Transform, and Load (ETL) architecture using PostgreSQL stored procedures.
+
+The ETL process transforms the initially imported HR datasets into structured production tables through a series of automated data preparation and loading operations.
+
+### 4.1 Overall Data Processing Workflow
+
+The project follows this workflow:
+
+**Raw Data Import → Staging Tables → Automated ETL Pipeline → Production Tables → Business Analysis and Insights**
+
+### 4.2 Explanation of the Workflow
+
+**Stage 1: Raw Data Import**
+
+The original Employee, Department, and HR Fact Records datasets are imported into PostgreSQL for processing.
+
+**Stage 2: Staging Tables**
+
+The imported datasets are stored in their respective staging tables:
+
+- `employee`
+- `department`
+- `fact_hr_records`
+
+These tables serve as the source of data for the ETL procedures.
+
+**Stage 3: Automated ETL Pipeline**
+
+PostgreSQL stored procedures perform the data preparation and loading operations.
+
+The procedures incorporate several operations, including:
+
+- Data cleaning and standardisation.
+- Data type transformations.
+- Identification and handling of duplicate or invalid records.
+- Data quality validation.
+- Loading transformed records into production tables.
+- Updating existing records through upsert operations where applicable.
+
+The project uses three main ETL procedures:
+
+- `automate_department_pipeline()`
+- `automate_employee_pipeline()`
+- `automate_hr_fact_records()`
+
+An integrated procedure, `run_entire_star_schema_pipeline()`, coordinates the execution of the individual procedures.
+
+**Stage 4: Production Tables**
+
+After successful processing, transformed records are loaded into the production tables:
+
+- `prod_hr_department`
+- `prod_hr_employee`
+- `prod_hr_fact`
+
+These tables provide the structured data foundation for subsequent querying and workforce analysis.
+
+**Stage 5: Business Analysis and Insights**
+
+SQL queries are applied to the production tables to investigate workforce trends, identify patterns, and uncover potential HR challenges.
+
+The analysis aims to translate structured HR data into meaningful business insights that can support evidence-based decision-making.
+
+### 4.3 Staging Table Management
+
+Following successful processing and loading, each ETL procedure truncates its corresponding staging table.
+
+This prepares the staging environment for subsequent data imports while retaining the processed records in the production tables.
+
+
