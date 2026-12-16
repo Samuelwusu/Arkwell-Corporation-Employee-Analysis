@@ -121,19 +121,19 @@ The production tables contain the transformed data prepared for reliable queryin
 | `prod_hr_department` | Stores structured departmental information. |
 | `prod_hr_fact` | Stores transformed annual employee HR records. |
 
-## 4. ETL Architecture and Workflow
+### 3.3 ETL Architecture and Workflow
 
 The project implements an automated Extract, Transform, and Load (ETL) architecture using PostgreSQL stored procedures.
 
 The ETL process transforms the initially imported HR datasets into structured production tables through a series of automated data preparation and loading operations.
 
-### 4.1 Overall Data Processing Workflow
+### 3.3a Overall Data Processing Workflow
 
 The project follows this workflow:
 
 **Raw Data Import → Staging Tables → Automated ETL Pipeline → Production Tables → Business Analysis and Insights**
 
-### 4.2 Explanation of the Workflow
+### 3.3b Explanation of the Workflow
 
 **Stage 1: Raw Data Import**
 
@@ -186,10 +186,128 @@ SQL queries are applied to the production tables to investigate workforce trends
 
 The analysis aims to translate structured HR data into meaningful business insights that can support evidence-based decision-making.
 
-### 4.3 Staging Table Management
+### 3.3c Staging Table Management
 
-Following successful processing and loading, each ETL procedure truncates its corresponding staging table.
+As part of the ETL automation process, the project implements staging table cleanup after successful data processing and loading.
 
-This prepares the staging environment for subsequent data imports while retaining the processed records in the production tables.
+Once the transformed records have been successfully loaded into their respective production tables, the staging tables are truncated to remove the previously processed records.
+
+This approach is implemented across all three ETL procedures:
+
+| ETL Procedure | Staging Table | Production Table | Post-Load Action |
+|---|---|---|---|
+| `automate_department_pipeline()` | `department` | `prod_hr_department` | Truncate staging table after successful loading. |
+| `automate_employee_pipeline()` | `employee` | `prod_hr_employee` | Truncate staging table after successful loading. |
+| `automate_hr_fact_records()` | `fact_hr_records` | `prod_hr_fact` | Truncate staging table after successful loading. |
+
+**Purpose of Staging Table Cleanup**
+
+- Prevents previously processed records from remaining in the staging tables.
+- Keeps the staging environment ready for subsequent data imports.
+- Supports a repeatable ETL workflow.
+- Helps separate newly imported raw records from previously processed production records.
+
+**Important:** Staging table truncation is performed only after successful processing and loading. If the ETL process fails before completion, the intention is to preserve the staging data for investigation and recovery.
+
+The production tables retain the processed records and serve as the primary data source for subsequent workforce analysis and reporting.
+
+## 4. Employee Table Data Dictionary
+
+### 4.1 Production Table: `prod_hr_employee`
+
+**Description:** Contains structured employee-level information, including employment details and data quality indicators.
+| Column Name               | Data Type    | key/Constraint  |  Description                                                 |
+|---------------------------|--------------|-----------------|--------------------------------------------------------------|
+| Employee_id               | Integer      | Primary Key     | Unique identifier for each employee                          |
+| first_name                | VARCHAR(50)  | None            | Employees first name                                         |
+| last_name                 | VARCHAR(50)  | None            | Employees last name                                          |
+| gender                    | VARCHAR(50)  | None            | employees gender                                             |
+| date_of_birth             | DATE         | None            | employees date of birth                                      |
+| hire_date                 | DATE         | None            | Date employee was hired                                      |
+| termination_date          | Date         | None            | Date employee left the Firm                                  |
+| marital_status            | VARCHAR(50)  | None            | Identifies employees marital status                          |
+| education_level           | VARCHAR(50)  | None            | Identifies employees Educational level                       |
+| job_level                 | VARCHAR(50)  | None            | Identifies employees job Level (eg.Entry Level)              |
+| job_title                 | VARCHAR(50)  | None            | Identifies employees job title                               |
+| department_id             | INT          | FOREIGN KEY     | Identifies employees department                              |
+| employee_status           | VARCHAR(50)  | None            | Identifies if employee is Active or Terminated               |
+| employee_email            | VARCHAR(50)  | None            | It contains employees email                                  |
+| employement_status_quality| VARCHAR(20)  | None            | It explain if employee status and termination date contradict|
+| age_quality_flag          | VARCHAR(100) | None            | It flags employee age eligibility to work.                   |
+| hire_date_quality_flag    | VARCHAR(100) | None            | It flags hire date if is possible or not.                    |
 
 
+ ## 5. Department Table Data Dictionary
+
+5.1 Production Table: prod_hr_department
+
+Description: Contains structured departmental information used to organise and analyse workforce data by department.
+| Column Name              | Data Type    | Key/ Constraint |  Description                                         |
+|--------------------------|--------------|-----------------|------------------------------------------------------|
+| department_id            | INT          | Primary Key     |  Unique identifier for each department               |
+| department_name          | VARCHAR(50)  | None            |  Name of department                                  |
+| division                 | VARCHAR(50)  | None            |  Categorizes the department by its business function |
+| location                 | VARCHAR(50)  | None            |  location of the department across Europe            |
+| budget                   | NUMERIC(12,2)| None            |  budget for each department                          |
+| manager_name             | VARCHAR(50)  | None            |  Contains Manager for each department                |
+| Cost_center              | VARCHAR(50)  | None            |  Internal cost-center code                           |
+
+
+## 6. HR Fact Table Data Dictionary
+
+### 6.1 Production Table: prod_hr_fact
+
+Description: Contains annual employee-related information used for workforce analysis and reporting.
+| Column Name              | Data Type    | Key/ Constraint | Description                                                                          |
+|--------------------------|--------------|-----------------|--------------------------------------------------------------------------------------|
+| record_id                | INT          | Primary Key     | Unique record identifier for employees yearly records                                |
+| employee_id              | INT          | Foreign Key     | employee_id from prod_hr_employee                                                    |
+| department_id            | INT          | Foreign Key     | department_id from prod_hr_department                                                |
+| year                     | INT          | None            | Calendar year of the record (2022–2025)                                              |
+| annual_salary            | NUMERIC      | None            | Gross annual salary that year (EUR)                                                  |
+| bonus_amount             | NUMERIC      | None            | Annual bonus (EUR)                                                                   |
+| performance_rating       | NUMERIC      | None            | Rate employees annual performance 1–5 scale (5 = highest)                            |
+| satisfaction_score       | NUMERIC      | None            | satisfaction score for employees 1–5 scale (5 = highest)                             |
+| overtime_hours           | NUMERIC      | None            | Total overtime hours that year                                                       |
+| absence_days             | INT          | None            | Days absent that year                                                                |
+| training_hours           | INT          | None            | Training hours completed that year                                                   |
+| promotion_flag           | VARCHAR(3)   | None            | Whether the employee was promoted that year                                          | 
+| attrition_flag           | VARCHAR(3)   | None            | Whether the employee left the company in that year                                   |
+| work_mode                | VARCHAR(10)  | None            | Where the employee work from. eg(Remote, Hybrid)                                     |
+| attrition_quality        | VARCHAR(100) | None            | It checks whether attrition_flag contradict with prod_hr_employee(employment_status) | 
+
+#### * Note: To guarantee data integrity, a composite unique constraint has been applied to the combination
+ of the employee_id and year columns in the prod_hr_fact. This architectural rule ensures that each employee can 
+have exactly one record per calendar year, completely eliminating the risk of duplicate entries
+ or overlapping snapshots during annual reporting.
+
+## 7. Database Relationships
+
+The production database uses a relational structure to connect employee information, departmental information, and annual HR records.
+
+### 7.1 Employee and Department Relationship
+
+The employee table contains employee-level information, while the department table contains departmental information.
+
+The department identifier is used to associate employees with their respective departments.
+
+### 7.2 Employee and HR Fact Relationship
+
+The employee table is connected to the HR fact table through `employee_id`.
+
+An employee can have multiple records in the HR fact table because the fact table stores annual information.
+
+### 7.3 Relationship Summary
+
+<img width="591" height="426" alt="diagram" src="https://github.com/user-attachments/assets/93228692-c325-4120-82ee-e885e65c92d7" />
+
+
+### 7.4 Fact Table Grain
+
+The intended grain of `prod_hr_fact` is one record per employee per reporting year.
+
+The following unique constraint enforces this rule:
+
+`UNIQUE (employee_id, year)`
+
+This prevents multiple production fact records from being stored for the same employee and reporting year.
