@@ -1,7 +1,7 @@
 /*
 =========================================================
 PROJECT: HR DATA ENGINEERING, ETL AUTOMATION & WORKFORCE ANALYTICS
-DATABASE: HR ANALYTICS
+DATABASE: Arkwell_corporation_HR
 FILE: 01_database_setup.sql
 
 PURPOSE:
