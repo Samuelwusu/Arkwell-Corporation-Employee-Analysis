@@ -14,3 +14,5 @@ workforce analysis.
 
 =========================================================
 */
+CREATE DATABASE arkwell_corporation_HR;
+
