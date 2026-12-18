@@ -65,7 +65,7 @@ GROUP BY 1
 ORDER BY 1;
 
 -- ======================================================
--- 2. INVESTIGATE HR FACT RECORDS WITH NO EMPLOYEE MATCH
+-- 5. INVESTIGATE HR FACT RECORDS WITH NO EMPLOYEE MATCH
 -- ======================================================
 
 SELECT f.*
@@ -73,5 +73,15 @@ FROM fact_hr_records f
 LEFT JOIN employee e
     ON TRIM(f.employee_id)::INT = e.employee_id
 WHERE e.employee_id IS NULL;
+
+
+-- =====================================================
+-- 6. INVESTIGATE LATEST attrition_flag WITH employement_status
+-- =============================================================
+
+
+
+
+
 
 
