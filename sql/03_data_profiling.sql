@@ -47,18 +47,25 @@ SELECT *
 FROM employee
 WHERE employee_id IS NULL;
 
+--1.5 Investigate different kind cleaning needed for each column and standardization
+SELECT *
+FROM employee
+LIMIT 20;
+
 
 -- ======================================================
 -- 2. DEPARTMENT DATA PROFILING
 -- ======================================================
-
--- 2.1 Total number of department records
+--2.1 Investigate department for quality issue and standardization
+SELECT *
+FROM department;
+-- 2.2 Total number of department records
 
 SELECT COUNT(*) AS total_department_records
 FROM department;
 
 
--- 2.2 Identify repeated department IDs
+-- 2.3 Identify repeated department IDs
 
 SELECT
     department_id,
@@ -66,6 +73,9 @@ SELECT
 FROM department
 GROUP BY department_id
 HAVING COUNT(*) > 1;
+
+
+
 
 
 -- ======================================================
@@ -77,8 +87,12 @@ HAVING COUNT(*) > 1;
 SELECT COUNT(*) AS total_fact_records
 FROM fact_hr_records;
 
+--3.2 Investigate each column for data quality issue and standardization
+ SELECT *
+FROM fact_hr_records;
 
--- 3.2 Identify duplicate employee-year combinations
+
+-- 3.3 Identify duplicate employee-year combinations
 
 SELECT
     employee_id,
@@ -88,3 +102,5 @@ FROM fact_hr_records
 GROUP BY employee_id, year
 HAVING COUNT(*) > 1
 ORDER BY record_count DESC;
+
+
