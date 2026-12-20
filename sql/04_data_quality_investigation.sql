@@ -80,6 +80,34 @@ WHERE e.employee_id IS NULL;
 -- =============================================================
 
 
+WITH latest_fact_records AS (
+    SELECT DISTINCT ON (employee_id) 
+        employee_id,
+        year AS latest_fact_year,
+        attrition_flag AS latest_attrition_flag
+    FROM prod_hr_fact
+    ORDER BY employee_id, year DESC 
+)
+SELECT 
+    e.employee_id,
+    e.employee_status,
+    e.termination_date,
+    EXTRACT(YEAR FROM e.termination_date) AS termination_year,
+    lf.latest_fact_year,
+    lf.latest_attrition_flag
+FROM prod_hr_employee e
+JOIN latest_fact_records lf ON e.employee_id = lf.employee_id
+WHERE 
+    (e.employee_status = 'Active' AND lf.latest_attrition_flag = 'Yes')
+    OR
+    (e.employee_status = 'Terminated' AND lf.latest_attrition_flag = 'No')
+ORDER BY e.employee_id;
+/*
+==================================================================================================
+NOTE: This was investigated after the ETL pipeline and was corrected in entered into the pipeline,
+        that is why investigation was done in the production table.
+================================================================================================
+*/
 
 
 
