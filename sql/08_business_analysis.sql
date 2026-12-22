@@ -291,9 +291,218 @@ SELECT COALESCE(department_name, 'Unknown')                                     
 -- prioritize immediate audits of the hiring criteria, workload, and onboarding pipelines specifically 
 -- within the Sales and Customer Support teams.
 ----------------------------------------------------------------------------------------------------------
+/*
+-=========================================================================================================
+- 3. Employee Salary Pay Gap
+- Business Question:
+- What patterns can be identified in employees Salary?
+-=========================================================================================================
+*/
+-----------------------------------------------------------------------------------------------------------------
+-- Gender Pay Equity and Compensation Distribution Analysis
+
+WITH yearly_pay AS (
+     SELECT
+	     vw.employee_id,
+		 vw.gender,
+		 d.department_name,
+		 f.annual_salary,
+		 f.performance_rating
+	FROM prod_hr_fact f
+	JOIN vw_hr vw
+	   ON f.employee_id = vw.employee_id
+	JOIN prod_hr_department d
+	   ON d.department_id = vw.department_id
+	WHERE f.year = 2025
+	  AND annual_salary IS NOT NULL
+	  AND gender IS NOT NULL
+	  AND employee_status = 'Active'
+)
+SELECT gender,
+COUNT(*)                                                       AS head_count,
+ROUND(AVG(annual_salary),2)                                    AS avg_salary,
+ROUND(PERCENTILE_CONT(0.5) 
+   WITHIN GROUP 
+        (ORDER BY annual_salary)::NUMERIC,2)                   AS median_salary
+FROM yearly_pay
+GROUP BY gender 
+ORDER BY avg_salary DESC;
+
+-- OBSERVATIONS & INSIGHTS:
+-- 
+-- 1. REPRESENTATION: The organization demonstrates strong demographic balance in overall 
+--    headcount, with 4,305 Male employees (50.22%) and 4,268 Female employees (49.78%). 
+--    Representation is structurally equitable at the macro level.
+--
+-- 2. COMPENSATION GAP: An uncontrolled gender pay gap is present across both metrics. 
+--    The average salary for Female employees ($63,762.86) is 7.56% lower than Male employees 
+--    ($68,975.84). This variance is mirrored in the median values, where the Female median 
+--    ($53,226.05) trails the Male median ($57,329.62) by 7.16%.
+--
+-- 3. DISTRIBUTION SKEW: For both groups, the average salary is noticeably higher than the 
+--    median (+$11.6k for men, +$10.5k for women). This confirms that compensation is 
+--    highly skewed by top earners or executive-level salaries in both demographics.
+--
+-- NEXT STEPS / RECOMMENDATION: Because headcount is evenly split, the 7.56% pay gap suggests 
+-- a potential "opportunity gap" rather than unequal base pay for identical roles. We should 
+-- investigate if Male employees are disproportionately concentrated in higher-paying departments 
+-- (like Engineering/Sales) or senior leadership roles.
+
+------------------------------------------------------------------------------------------------------------
+---Comparing Salary Within each department----
+
+WITH yearly_pay AS (
+     SELECT
+	     vw.employee_id,
+		 vw.gender,
+		 COALESCE(d.department_name,'Unknown')          AS department_name,
+		 f.annual_salary,
+		 f.performance_rating
+	FROM prod_hr_fact f
+	JOIN vw_hr vw
+	   ON f.employee_id = vw.employee_id
+	LEFT JOIN prod_hr_department d
+	   ON d.department_id = vw.department_id
+	WHERE f.year = 2025
+	  AND annual_salary IS NOT NULL
+	  AND gender IS NOT NULL
+	  AND employee_status = 'Active'
+)
+SELECT
+ department_name,
+ gender,
+ COUNT(*)                                             AS head_count,
+ ROUND(AVG(annual_salary),2)                          AS avg_salary,
+ ROUND(
+  PERCENTILE_CONT(0.5) 
+    WITHIN GROUP (ORDER BY annual_salary)::NUMERIC,2) AS median_salary
+FROM yearly_pay
+GROUP BY department_name, gender
+ORDER BY department_name, gender;
 
 
+-- KEY FINDINGS & OBSERVATIONS (VERIFIED):
+--
+-- 1. MACRO VS. MICRO REALITY: While macro analysis highlights a company-wide ~7.5% pay gap, 
+--    the department breakdown reveals that this variance is heavily driven by Sales (our 
+--    highest-volume team) and Product, where men out-earn women by over $5,242 and $5,726 
+--    respectively.
+--
+-- 2. THE ENGINEERING REVELATION: Engineering demonstrates a critical structural anomaly. 
+--    Women outnumber men in headcount (1,013 to 938), yet the Median Pay Gap sits at a 
+--    staggering $6,336 in favor of men. This confirms an "Opportunity Gap"—women are successfully 
+--    hired into the department but remain heavily concentrated in junior, lower-paying tracks.
 
+-- RECOMMENDATION: HR should avoid applying generalized compensation adjustments. Instead, execute 
+-- targeted internal equity audits within Engineering and Product to analyze why women are missing 
+-- from upper-salary bands, investigate career tracks within Finance, and evaluate commission 
+-- structures within Sales.
+
+
+---------------------------------------------------------------------------------------------------------
+--department pct gap vs male---
+WITH dept_stats AS (
+     SELECT
+	      COALESCE(d.department_name,'Unknown')                                                       AS department_name,
+		  AVG(f.annual_salary) FILTER( WHERE vw.gender = 'Female' AND employee_status ='Active')      AS female_avg,
+		  AVG(f.annual_salary) FILTER(WHERE vw.gender = 'Male' AND employee_status = 'Active')        AS male_avg,
+		  COUNT(*) FILTER(WHERE vw.gender = 'Female' AND employee_status ='Active')                   AS female_count,
+		  COUNT(*) FILTER(WHERE vw.gender = 'Male' AND employee_status = 'Active')                    AS male_count
+	FROM prod_hr_fact f
+	JOIN vw_hr vw
+	ON vw.employee_id = f.employee_id
+	LEFT JOIN prod_hr_department d
+	ON vw.department_id = d.department_id
+	WHERE f.year = 2025
+	  AND f.annual_salary IS NOT NULL
+	  AND vw.employee_status = 'Active'
+	GROUP BY d.department_name
+		  )
+SELECT department_name,
+       female_count,
+	   male_count,
+	   ROUND(female_avg,2)                                                      AS female_avg,
+	   ROUND(male_avg,2)                                                        AS male_avg,
+	   ROUND(
+	   ((male_avg - female_avg)/NULLIF(male_avg, 0)) * 100,2)                   AS pct_gap_vs_male
+FROM dept_stats
+ORDER BY pct_gap_vs_male DESC;
+
+/********************************************************************************
+- Summary: A baseline gender wage gap persists across almost all core corporate 
+  departments, with female employees earning less on average than males in 10 out 
+  of 11 categories. Technical and core business operations show the widest deficits.
+
+- Key Metrics Breakdown:
+  * Widest Wage Gaps (Deficit): 
+    - Engineering exhibits the largest gap at 11.69% ($60,622.17 female avg 
+      vs. $68,650.16 male avg), despite having the largest combined workforce (1,971).
+    - Research & Development follows closely with a 9.49% wage gap.
+    - Operations shows a prominent 8.45% disparity.
+  * Moderated Wage Gaps: 
+    - Sales, Product, and Customer Support cluster closely between 7.55% and 7.67%.
+  * Most Equitable Known Brackets: 
+    - Marketing (4.44%), Legal (2.90%), Finance (2.66%), and Human Resources (2.42%) 
+      demonstrate the tightest, most equitable distributions.
+  * Outlier Segment (Unknown): 
+    - The small "Unknown" bucket (29 total employees) is a complete inversion, 
+      where female average salaries lead males by 29.62%.
+
+- Strategic Conclusion: Remediation efforts should be heavily prioritized toward 
+  the highly populated, highly technically demanding technical pipelines—specifically 
+  Engineering and R&D—where systemic compensation adjustments will yield the highest 
+  impact on overall corporate equity.
+*******************************************************************************/
+
+----------------------------------------------------------------------------------------------
+-- GENDER PAY GAP & HEADCOUNT BY JOB LEVEL---
+WITH manager_level AS(
+SELECT
+   vw.employee_id,
+   vw.gender,
+   vw.job_level,
+   f.annual_salary
+FROM prod_hr_fact f
+LEFT JOIN vw_hr vw
+ ON f.employee_id = vw.employee_id
+WHERE f.year = 2025
+AND annual_salary IS NOT NULL
+AND gender IS NOT NULL
+AND employee_status = 'Active'
+)
+SELECT
+   job_level,
+   gender,
+   COUNT(*)                                                          AS head_count,
+   ROUND(AVG(annual_salary),2)                                       AS avg_salary,
+   ROUND(
+   PERCENTILE_CONT(0.5)
+       WITHIN GROUP (ORDER BY annual_salary)::NUMERIC,2)             AS median_salary
+FROM manager_level
+GROUP BY job_level, gender
+ORDER BY job_level, gender;
+/*
+=============================================================================
+   1. Consistent Pay Disparity (~6.3% – 7.7%):
+      Male employees earn higher average and median salaries across all 6 job 
+      levels. The percentage gap starts at 7.7% at Entry-Level (~$3.1K) and 
+      narrows slightly to 6.3% at Director (~$8.5K), before widening to 7.3% 
+      at the Executive level (~$14.0K).
+
+   2. Near-Equal Gender Representation:
+      Headcount is closely balanced across the hierarchy (approx. 50/50 split), 
+      including at the Executive level (80 Female vs. 73 Male). The widest 
+      representation gap is at the Director level (46.8% Female vs. 53.2% Male).
+
+   3. Mean vs. Median Alignment:
+      Average and median salaries track closely within every group, confirming 
+      the pay gap is systemic across bands rather than skewed by outliers.
+
+   NEXT STEP: Break down by department/role to check if occupational 
+   segregation (e.g., Engineering vs. Admin) explains the within-level gap.
+   ============================================================================ */
+
+------------------------------------------------------------------------------------------------
 
 
 
