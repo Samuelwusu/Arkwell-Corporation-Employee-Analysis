@@ -505,6 +505,99 @@ ORDER BY job_level, gender;
 ------------------------------------------------------------------------------------------------
 
 
+-- Gender Pay Gaps by Department and Job Level--
+
+
+WITH job_dept_stats AS (
+     SELECT
+	      COALESCE(d.department_name,'Unknown')                                                       AS department_name,
+		  job_level,
+		  AVG(f.annual_salary) FILTER( WHERE vw.gender = 'Female' AND employee_status ='Active')      AS female_avg,
+		  AVG(f.annual_salary) FILTER(WHERE vw.gender = 'Male' AND employee_status = 'Active')        AS male_avg,
+		  COUNT(*) FILTER(WHERE vw.gender = 'Female' AND employee_status ='Active')                   AS female_count,
+		  COUNT(*) FILTER(WHERE vw.gender = 'Male' AND employee_status = 'Active')                    AS male_count
+	FROM prod_hr_fact f
+	JOIN vw_hr vw
+	ON vw.employee_id = f.employee_id
+	LEFT JOIN prod_hr_department d
+	ON vw.department_id = d.department_id
+	WHERE f.year = 2025
+	  AND f.annual_salary IS NOT NULL
+	  AND vw.employee_status = 'Active'
+	GROUP BY d.department_name, job_level
+		  )
+SELECT department_name,
+       job_level,
+	   ROUND(female_avg,2)                                                          AS female_avg,
+	   female_count,
+	   ROUND(male_avg,2)                                                            AS male_avg,
+	   male_count,
+	   ROUND(
+	   ((male_avg - female_avg)/NULLIF(male_avg, 0)) * 100,2)                       AS pct_gap_vs_male
+FROM job_dept_stats
+ORDER BY pct_gap_vs_male DESC;
+	     
+--KEY FINDINGS:
+--1. Maximum Disparity (Male Lead): 
+   -- Found in Research & Development (Executive level). 
+   -- Female Avg: 133,068.09 | Male Avg: 192,645.20
+   -- Percentage Gap: 30.93%
+
+--2. Systematic Disparities:
+   -- Engineering: Extends across all 6 job levels, maintaining a highly uniform pay gap tightly bound between 10.00% and 11.89%.
+   -- Sales: Extends across all 5 standard job levels, ranging between a 9.16% gap (Director) and a 12.63% gap (Executive).
+
+--3. Inverse Pay Disparities (Female Lead):
+   -- Found in only 6 of the 65 segments (9.2%), appearing mostly at higher management or executive tiers:
+     --Unknown (Manager): -6.78%
+     --Human Resources (Executive): -3.06%
+     --Legal (Manager): -2.97%
+     --Customer Support (Director): -2.72%
+     --Marketing (Executive): -1.89%
+     --Operations (Executive): -1.68%
+
+
+--------------------------------------------------------------------------------------------------------------------------
+--Salary Compression Across All Job Levels--
+WITH dataset_cutoff AS (
+    SELECT GREATEST(MAX(hire_date), COALESCE(MAX(termination_date), MAX(hire_date))) AS max_date
+    FROM vw_hr
+),
+employee_tenure AS (
+    SELECT 
+        v.job_level,
+        f.annual_salary,
+        EXTRACT(YEAR FROM AGE(COALESCE(v.termination_date, dc.max_date), v.hire_date))::NUMERIC AS tenure_years
+    FROM vw_hr v
+	JOIN prod_hr_fact f
+	 ON v.employee_id = f.employee_id
+    CROSS JOIN dataset_cutoff dc
+    WHERE f.annual_salary IS NOT NULL
+)
+SELECT 
+    job_level,
+    COUNT(*) AS total_employees,
+    ROUND(AVG(tenure_years), 1) AS avg_tenure_years,
+    ROUND(AVG(annual_salary), 2) AS avg_salary,
+    -- CORR(y, x) calculates the Pearson correlation coefficient
+    ROUND(CORR(annual_salary, tenure_years)::NUMERIC, 3) AS tenure_salary_correlation
+FROM employee_tenure
+GROUP BY job_level
+ORDER BY tenure_salary_correlation ASC;
+
+-- Summary: New hires start at almost the exact same salary as long-tenured employees within the same role tier. Longevity provides zero financial advantage.
+
+-- The Evidence (Near-Zero Correlation): 
+-- * Statistically, job tenure has less than a 10% impact on salary. 
+-- * While a healthy pay scale has a correlation of 0.40+, the data shows an extreme flatline ranging from 0.058 to 0.096 across all tiers.
+--* Directors are hit the hardest (0.058 correlation), showing the flatest pay growth despite an average tenure of 5.1 years.
+
+-- Root Cause: HR is paying modern market rates to attract fresh talent, while small annual raises for existing staff fail to keep pace. As a result, new hire starting pay has completely caught up to veteran salaries.
+--------------------------------------------------------------------------------------------------------------------------
+
+
+
+
 
 
 
