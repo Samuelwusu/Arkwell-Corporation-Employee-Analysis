@@ -236,6 +236,8 @@ The production tables retain the processed records and serve as the primary data
 | age_quality_flag          | VARCHAR(100) | None            | It flags employee age eligibility to work.                   |
 | hire_date_quality_flag    | VARCHAR(100) | None            | It flags hire date if is possible or not.                    |
 
+### Note:
+Ambiguous Date Resolution (Dominant-Format Inference): Raw date entries contained mixed formatting, creating ambiguity for dates where both day and month values were ≤ 12 (e.g., 03.04.2026). Based on dataset profiling, dd.mm.yyyy was identified as the dominant format and applied as the standard parsing rule across all ambiguous records to ensure temporal consistency without dropping rows.
 
  ## 5. Department Table Data Dictionary
 
