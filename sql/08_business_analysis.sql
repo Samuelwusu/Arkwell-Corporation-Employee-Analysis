@@ -595,7 +595,7 @@ ORDER BY tenure_salary_correlation ASC;
 -- Root Cause: HR is paying modern market rates to attract fresh talent, while small annual raises for existing staff fail to keep pace. As a result, new hire starting pay has completely caught up to veteran salaries.
 --------------------------------------------------------------------------------------------------------------------------
 
---Correlation between overtime and employees satisafaction across departments---
+--OVERTIME VS SATISFACTION SCORE BY DEPARTMENTS---
 
 SELECT 
     COALESCE(department_name,'Unknown')   AS department_name,
@@ -614,7 +614,7 @@ GROUP BY department_name
 ORDER BY overtime_satisfaction_correlation ASC;
 
 /*******************************************************************************
-FINDING: Overtime Consistently Erodes Employee Satisfaction Across All Departments
+QUICK INSIGHT: Overtime Consistently Erodes Employee Satisfaction Across All Departments
 ********************************************************************************
 - Summary: The negative impact of overtime is universal. It is not just driven 
   by high-stress teams like Sales or Support; every single department exhibits 
@@ -634,7 +634,7 @@ FINDING: Overtime Consistently Erodes Employee Satisfaction Across All Departmen
   departmental problem. Burnout directly suppresses satisfaction across the board.
 *******************************************************************************/
 ----------------------------------------------------------------------------------------------------------------------
---Correlation between Overtime and Employees performance---
+--TRAINING HOURS VS. PERFORMANCE RATING BY DEPARTMENT---
 
 SELECT 
    COALESCE(d.department_name,'Unknown')                              AS department_name,
@@ -657,6 +657,31 @@ GROUP BY department_name
 ORDER BY training_hours_performance_correlation ASC;
 
 
+/* ============================================================================
+   QUICK INSIGHT: TRAINING HOURS VS. PERFORMANCE RATING BY DEPARTMENT
+   ============================================================================
+   1. Zero Within-Department Correlation (-0.027 to +0.016):
+      Across all 10 named departments, correlation coefficients sit right around 
+      0.00. Within any single team, logging more training hours does not 
+      linearly translate to higher individual performance ratings.
+
+   2. Strong Macro Trend Between Departments:
+      Despite zero individual-level correlation, department-wide averages move 
+      together. Teams with higher average training hours—such as HR (16.5 hrs, 
+      3.42 rating), Legal (16.2 hrs, 3.45 rating), and Engineering (15.9 hrs, 
+      3.38 rating)—consistently score higher than low-training teams like 
+      Customer Support (7.1 hrs, 2.94 rating) and Sales (8.2 hrs, 3.01 rating).
+
+   3. "Unknown" Department Anomaly (+0.345):
+     The Unknown department has a correlation coefficient of 0.345, which is
+     considerably higher than the coefficients recorded in the other departments.
+     This indicates a positive relationship between training hours and performance ratings
+     within this group. In other words, higher training hours tend to be associated with higher 
+     performance ratings in this group.
+
+     However, this department contains only 108 employees, compared with considerably larger 
+     employee populations in several other departments.
+   ============================================================================ */
 
 
 
