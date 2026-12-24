@@ -595,6 +595,69 @@ ORDER BY tenure_salary_correlation ASC;
 -- Root Cause: HR is paying modern market rates to attract fresh talent, while small annual raises for existing staff fail to keep pace. As a result, new hire starting pay has completely caught up to veteran salaries.
 --------------------------------------------------------------------------------------------------------------------------
 
+--Correlation between overtime and employees satisafaction across departments---
+
+SELECT 
+    COALESCE(department_name,'Unknown')   AS department_name,
+    COUNT(vw.*) AS total_employees,
+    ROUND(AVG(f.overtime_hours)::NUMERIC, 1) AS avg_overtime_hours,
+    ROUND(AVG(f.satisfaction_score)::NUMERIC, 2) AS avg_satisfaction,
+    ROUND(CORR(f.satisfaction_score, f.overtime_hours)::NUMERIC, 3) AS overtime_satisfaction_correlation
+FROM prod_hr_fact f
+JOIN vw_hr vw
+  ON f.employee_id = vw.employee_id
+LEFT JOIN prod_hr_department d
+  ON d.department_id = vw.department_id
+WHERE overtime_hours IS NOT NULL 
+  AND satisfaction_score IS NOT NULL
+GROUP BY department_name
+ORDER BY overtime_satisfaction_correlation ASC;
+
+/*******************************************************************************
+FINDING: Overtime Consistently Erodes Employee Satisfaction Across All Departments
+********************************************************************************
+- Summary: The negative impact of overtime is universal. It is not just driven 
+  by high-stress teams like Sales or Support; every single department exhibits 
+  a negative correlation between overtime hours and satisfaction.
+
+- Key Data Metrics:
+  * Pure Negative Trend: All 11 tracked segments show a negative correlation, 
+    proving that as overtime hours increase, satisfaction drops everywhere.
+  * Toxic Baselines (Support & Sales): Customer Support (211.0 avg hours) and 
+    Sales (190.3 avg hours) endure massive overtime loads, dragging their 
+    satisfaction scores down to the absolute lowest in the company (2.51 and 2.64).
+  * High Sensitivity: Even in departments with light overtime, like Finance 
+    (70.3 hours) and Legal (55.2 hours), extra hours sharply damage morale 
+    (-0.153 and -0.146 correlation).
+
+- Business Takeaway: Overtime is a company-wide culture issue, not an isolated 
+  departmental problem. Burnout directly suppresses satisfaction across the board.
+*******************************************************************************/
+----------------------------------------------------------------------------------------------------------------------
+--Correlation between Overtime and Employees performance---
+
+SELECT 
+   COALESCE(d.department_name,'Unknown')                              AS department_name,
+   COUNT(vw.*)                                                        AS total_employees,
+   ROUND(
+   AVG(f.training_hours)::NUMERIC,1)                                  AS avg_training_hours,
+   ROUND(
+    AVG(f.performance_rating)::NUMERIC,2
+   )                                                                  AS avg_performance_rating,
+   ROUND(CORR(f.training_hours, performance_rating)::NUMERIC,3)       AS training_hours_performance_correlation
+FROM prod_hr_fact f
+JOIN vw_hr vw
+  ON vw.employee_id = f.employee_id
+LEFT JOIN prod_hr_department d
+ ON d.department_id = vw.department_id
+WHERE f.training_hours IS NOT NULL 
+ AND f.performance_rating IS NOT NULL
+
+GROUP BY department_name
+ORDER BY training_hours_performance_correlation ASC;
+
+
+
 
 
 
