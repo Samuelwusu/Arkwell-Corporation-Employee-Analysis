@@ -614,7 +614,7 @@ GROUP BY department_name
 ORDER BY overtime_satisfaction_correlation ASC;
 
 /*******************************************************************************
-QUICK INSIGHT: Overtime Consistently Erodes Employee Satisfaction Across All Departments
+Overtime Consistently Erodes Employee Satisfaction Across All Departments
 ********************************************************************************
 - Summary: The negative impact of overtime is universal. It is not just driven 
   by high-stress teams like Sales or Support; every single department exhibits 
@@ -658,7 +658,7 @@ ORDER BY training_hours_performance_correlation ASC;
 
 
 /* ============================================================================
-   QUICK INSIGHT: TRAINING HOURS VS. PERFORMANCE RATING BY DEPARTMENT
+   TRAINING HOURS VS. PERFORMANCE RATING BY DEPARTMENT
    ============================================================================
    1. Zero Within-Department Correlation (-0.027 to +0.016):
       Across all 10 named departments, correlation coefficients sit right around 
@@ -683,7 +683,58 @@ ORDER BY training_hours_performance_correlation ASC;
      employee populations in several other departments.
    ============================================================================ */
 
+-----------------------------------------------------------------------------------------------------------------
+--OVERTIME HOURS VS PERFORMANCE RATING BY DEPARTMENT--
 
+SELECT COALESCE(d.department_name, 'Unknown')            AS department_name,
+COUNT(VW.*)                                              AS total_employees,
+ROUND(
+AVG(f.performance_rating)::NUMERIC,2)                    AS avg_performance,
+ROUND(
+AVG(f.overtime_hours)::NUMERIC,1)                        AS avg_overtime,
+ROUND(
+CORR(f.performance_rating,f.overtime_hours)::NUMERIC,3)  AS overtime_vs_performance_corr
+FROM prod_hr_fact f
+JOIN vw_hr vw
+  ON f.employee_id = vw.employee_id
+LEFT JOIN prod_hr_department d
+  ON d.department_id = vw.department_id
+WHERE f.performance_rating IS NOT NULL
+ AND f.overtime_hours IS NOT NULL
+
+ GROUP BY department_name
+ ORDER BY  overtime_vs_performance_corr ASC;
+/*
+================================================================================
+DEPARTMENTAL OVERTIME VS. PERFORMANCE CORRELATION 
+================================================================================
+
+KEY OBSERVATIONS FROM THE RESULTS:
+1. Near-Zero Correlation Within All Named Departments:
+   - Across the 10 named departments, overtime_vs_performance_corr ranges from
+     -0.025 (Finance) to 0.048 (Operations).
+   - Because every value is close to 0, there is virtually no linear relationship
+     between an employee's overtime hours and performance score within any named
+     department.
+
+2. Exception in the "Unknown" Group:
+   - The "Unknown" group (117 employees) shows a moderate negative correlation of
+     -0.383, meaning higher overtime is associated with lower performance scores
+     within those unmapped records.
+   - Because this group represents records without a matched department and has a
+     smaller headcount than named departments, it stands apart from the rest of
+     the table.
+
+3. Departmental Averages (Group-Level Comparison Only):
+   - Highest avg_overtime: Customer Support (211.1, avg_performance: 2.94) and
+     Sales (190.2, avg_performance: 3.01).
+   - Lowest avg_overtime: Human Resources (50.5, avg_performance: 3.41) and
+     Legal (55.0, avg_performance: 3.45).
+   - While departments with higher average overtime show lower average performance
+     at the group level, employee-level correlations inside each named department
+     remain near zero.
+================================================================================
+*/
 
 
 
