@@ -177,14 +177,26 @@ FROM vw_hr
 GROUP BY Age_bucket
 ORDER BY attrition_rate DESC
 
--- Employee turnover is heavily driven by age. Workers aged 55 and older leave the company at a staggering rate of 28.86% nearly 10 percentage points higher than any other age demographic.
--- Critical Risk Zone (55+): Reaches a peak attrition rate of 28.86%.
--- Stable Middle (25-54): Turnover remains remarkably flat and controlled across prime career years, hovering tightly between 17.59% and 18.65%.
--- Early Career (<25): Sits at 18.99%, indicating standard entry-level churning that is still vastly outpaced by the older demographic.
-/*
--- Business Takeaway: The company faces a severe retention leak at senior age brackets. This indicates potential systemic issues surrounding retirement incentives, 
-a lack of late-career flexibility, or an aging workforce culture that requires targeted HR intervention.
-*/
+/*******************************************************************************
+FINDING: Attrition Rate Spikes Significantly Among Older Workforce (55+)
+********************************************************************************
+- Summary: Employee turnover is heavily driven by age. Workers aged 55 and older 
+  leave the company at a staggering rate of 28.86%—nearly 10 percentage points 
+  higher than any other age demographic.
+
+- Key Data Metrics:
+  * Critical Risk Zone (55+): Reaches a peak attrition rate of 28.86%.
+  * Stable Middle (25-54): Turnover remains remarkably flat and controlled across 
+    prime career years, hovering tightly between 17.59% and 18.65%.
+  * Early Career (<25): Sits at 18.99%, indicating standard entry-level churning 
+    that is still vastly outpaced by the older demographic.
+
+- Business Takeaway: The company faces a severe retention leak at senior age 
+  brackets. This indicates potential systemic issues surrounding retirement 
+  incentives, a lack of late-career flexibility, or an aging workforce culture 
+  that requires targeted HR intervention.
+*******************************************************************************/
+
 
 -------------------------------------------------------------------------------------------------------------------------------
 
@@ -328,6 +340,8 @@ FROM yearly_pay
 GROUP BY gender 
 ORDER BY avg_salary DESC;
 
+-- INVESTIGATION: Gender Pay Equity and Compensation Distribution Analysis
+-- ===================================================================================
 -- OBSERVATIONS & INSIGHTS:
 -- 
 -- 1. REPRESENTATION: The organization demonstrates strong demographic balance in overall 
@@ -343,10 +357,11 @@ ORDER BY avg_salary DESC;
 --    median (+$11.6k for men, +$10.5k for women). This confirms that compensation is 
 --    highly skewed by top earners or executive-level salaries in both demographics.
 --
--- NEXT STEPS / RECOMMENDATION: Because headcount is evenly split, the 7.56% pay gap suggests 
+--   RECOMMENDATION: Because headcount is evenly split, the 7.56% pay gap suggests 
 -- a potential "opportunity gap" rather than unequal base pay for identical roles. We should 
 -- investigate if Male employees are disproportionately concentrated in higher-paying departments 
 -- (like Engineering/Sales) or senior leadership roles.
+
 
 ------------------------------------------------------------------------------------------------------------
 ---Comparing Salary Within each department----
@@ -452,6 +467,7 @@ ORDER BY pct_gap_vs_male DESC;
   the highly populated, highly technically demanding technical pipelines—specifically 
   Engineering and R&D—where systemic compensation adjustments will yield the highest 
   impact on overall corporate equity.
+
 *******************************************************************************/
 
 ----------------------------------------------------------------------------------------------
@@ -497,9 +513,6 @@ ORDER BY job_level, gender;
    3. Mean vs. Median Alignment:
       Average and median salaries track closely within every group, confirming 
       the pay gap is systemic across bands rather than skewed by outliers.
-
-   NEXT STEP: Break down by department/role to check if occupational 
-   segregation (e.g., Engineering vs. Admin) explains the within-level gap.
    ============================================================================ */
 
 ------------------------------------------------------------------------------------------------
@@ -584,15 +597,19 @@ SELECT
 FROM employee_tenure
 GROUP BY job_level
 ORDER BY tenure_salary_correlation ASC;
+/*******************************************************************************
+FINDING: Severe Salary Compression Across All Job Levels
+********************************************************************************
+- Summary: New hires start at almost the exact same salary as long-tenured 
+  employees within the same role tier. Longevity provides zero financial advantage.
 
--- Summary: New hires start at almost the exact same salary as long-tenured employees within the same role tier. Longevity provides zero financial advantage.
-
--- The Evidence (Near-Zero Correlation): 
--- * Statistically, job tenure has less than a 10% impact on salary. 
--- * While a healthy pay scale has a correlation of 0.40+, the data shows an extreme flatline ranging from 0.058 to 0.096 across all tiers.
---* Directors are hit the hardest (0.058 correlation), showing the flatest pay growth despite an average tenure of 5.1 years.
-
--- Root Cause: HR is paying modern market rates to attract fresh talent, while small annual raises for existing staff fail to keep pace. As a result, new hire starting pay has completely caught up to veteran salaries.
+- The Evidence (Near-Zero Correlation): 
+  * Statistically, job tenure has less than a 10% impact on salary. 
+  * While a healthy pay scale has a correlation of 0.40+, the data shows 
+    an extreme flatline ranging from 0.058 to 0.096 across all tiers.
+  * Directors are hit the hardest (0.058 correlation), showing the flatest 
+    pay growth despite an average tenure of 5.1 years.
+*******************************************************************************/
 --------------------------------------------------------------------------------------------------------------------------
 
 --OVERTIME VS SATISFACTION SCORE BY DEPARTMENTS---
