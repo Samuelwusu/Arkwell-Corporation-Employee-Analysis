@@ -155,5 +155,60 @@ This distribution provides an overview of the organisation's workforce age compo
 
 1. **Workforce Development:** Consider aligning training and professional development programmes with the needs of employees across different career stages.
 
-2. **Knowledge Transfer and Succession Planning:** Review knowledge-sharing and succession-planning arrangements, particularly in areas where experienced employees hold important organisational knowledge.
+
+## 6. Cumulative Employee Attrition by Department
+
+### Business Question
+Which departments have the highest and lowest cumulative employee attrition percentages, and how does employee termination distribution vary across departments?
+
+### Key Findings
+
+The analysis examined employee termination across all departments, comparing total employees, active employees and terminated employees.
+
+Across the organisation, the dataset contains 10,613 employees, of whom 1,968 are classified as terminated and 8,645 are active.
+
+| Department | Total Employees | Active Employees | Terminated Employees | Attrition Rate |
+|---|---:|---:|---:|---:|
+| Customer Support | 1,549 | 1,026 | 523 | 33.76% |
+| Sales | 1,808 | 1,230 | 578 | 31.97% |
+| Unknown | 36 | 29 | 7 | 19.44% |
+| Operations | 911 | 746 | 165 | 18.11% |
+| Product | 744 | 632 | 112 | 15.05% |
+| Marketing | 824 | 703 | 121 | 14.68% |
+| Human Resources | 536 | 473 | 63 | 11.75% |
+| Finance | 774 | 690 | 84 | 10.85% |
+| Engineering | 2,192 | 1,985 | 207 | 9.44% |
+| Research & Development | 801 | 727 | 74 | 9.24% |
+| Legal | 438 | 404 | 34 | 7.76% |
+| **Total** | **10,613** | **8,645** | **1,968** | **18.55%** |
+
+**Key observations:**
+
+- Customer Support recorded the highest cumulative attrition rate at 33.76%.
+- Sales followed with 31.97%.
+- Customer Support and Sales recorded 1,101 terminated employees combined.
+- Legal recorded the lowest cumulative attrition rate at 7.76%.
+- Engineering and Research & Development also recorded relatively low rates of 9.44% and 9.24%, respectively.
+- The overall cumulative termination percentage across the dataset is 18.55%.
+
+### Business Insight
+
+Employee termination percentages vary considerably across departments.
+
+Customer Support and Sales have the highest cumulative termination percentages, while Legal, Research & Development and Engineering have comparatively lower percentages.
+
+Customer Support and Sales also account for a combined 1,101 terminated employees, representing a substantial proportion of all recorded terminations.
+
+These results identify departments where employee departures are more concentrated. However, the figures alone do not establish why employees left or whether the differences are caused by working conditions, management practices, compensation or other factors.
+
+### Recommendations
+
+1. **Investigate Customer Support and Sales:** HR should prioritise further investigation into employee departures in these two departments to understand the factors contributing to their comparatively high termination percentages.
+
+2. **Conduct Employee Exit Analysis:** Examine available exit interview records and termination reasons to identify recurring patterns among employees who left.
+
+3. **Review Employee Retention Practices:** Evaluate existing employee engagement, compensation, workload and career development practices in departments with higher termination percentages.
+
+4. **Improve Department Classification:** Investigate the 36 employees classified under Unknown to improve the accuracy of departmental workforce reporting.
+
 
