@@ -165,7 +165,7 @@ Which departments have the highest and lowest cumulative employee attrition perc
 
 The analysis examined employee termination across all departments, comparing total employees, active employees and terminated employees.
 
-Across the organisation, the dataset contains 10,613 employees, of whom 1,968 are classified as terminated and 8,645 are active.
+Across the organisation, the dataset contains 10,613 confirmed employees, of whom 1,968 are classified as terminated and 8,645 are active.
 
 | Department | Total Employees | Active Employees | Terminated Employees | Attrition Rate |
 |---|---:|---:|---:|---:|
@@ -210,5 +210,63 @@ These results identify departments where employee departures are more concentrat
 3. **Review Employee Retention Practices:** Evaluate existing employee engagement, compensation, workload and career development practices in departments with higher termination percentages.
 
 4. **Improve Department Classification:** Investigate the 36 employees classified under Unknown to improve the accuracy of departmental workforce reporting.
+
+
+## 8. Cumulative Employee Attrition by Gender
+
+### Business Question
+
+Does cumulative employee attrition differ between male and female employees?
+
+### Key Findings
+
+The analysis compared cumulative attrition percentages across the two gender categories.
+
+| Gender | Cumulative Attrition Percentage |
+|---|---:|
+| Male | 18.67% |
+| Female | 18.41% |
+
+**Key observations:**
+- Male employees recorded a cumulative attrition percentage of 18.67%.
+- Female employees recorded a cumulative attrition percentage of 18.41%.
+- The difference between both groups is only 0.26 percentage points.
+
+### Business Insight
+
+Cumulative attrition percentages are almost identical between male and female employees. Although male employees have a slightly higher percentage, the difference is minimal.
+
+This suggests that the overall cumulative attrition proportion is relatively similar across both gender categories.
+
+### 9. Employee Attrition Analysis by Tenure
+
+#### Business Question
+How does cumulative employee attrition differ across employee tenure groups, and which tenure groups account for the largest proportion of employee departures?
+
+#### Key Findings
+
+- Employees with less than one year of tenure recorded the highest cumulative attrition percentage at **79.97%**, with 567 departures out of 709 employees.
+- Employees with 1–2 years of tenure recorded the largest share of total departures, accounting for **29.47% (580 departures)**.
+- Employees with 3–5 years of tenure accounted for **23.63%** of total departures, with a cumulative attrition percentage of 13.31%.
+- The 6–10 years tenure group recorded a cumulative attrition percentage of 10.79%.
+- Employees with 10+ years of tenure recorded the lowest cumulative attrition percentage at **4.05%**, accounting for only 0.81% of total departures.
+
+#### Business Insight
+
+The results show that cumulative attrition is highest among employees with less than one year of tenure. This indicates that departures are heavily concentrated relative to the size of this tenure group.
+
+However, employees with 1–2 years of tenure account for the largest proportion of all recorded departures. This distinction is important because the highest attrition percentage does not necessarily mean the highest number of departures.
+
+The cumulative attrition percentage decreases across the longer tenure categories in the reported results. However, these figures describe the dataset's recorded departures and do not establish why employees leave.
+
+#### Recommendations
+
+1. **Review early-tenure employee experience:** Investigate the onboarding process, training arrangements, and early employee feedback for employees who leave within their first year.
+2. **Examine the 1–2 year period:** Since this group accounts for the largest share of departures, review employee feedback and workforce trends during this stage of employment.
+3. **Monitor tenure-based attrition:** Track departures and employee headcount across tenure groups to identify changes over time.
+4. **Investigate other workforce factors:** Compare tenure-based departures with department, job level, compensation, performance, and overtime data where available.
+5. **Improve employee retention monitoring:** Use regular workforce reporting to identify tenure groups with comparatively high departure levels.
+
+
 
 
